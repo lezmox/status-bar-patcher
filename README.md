@@ -8,6 +8,8 @@ Orca's usage bars tell you how much is left. They don't tell you if that is *eno
 
 ![The same two usage bars before and after the patch](images/compare.png)
 
+<img width="1183" height="407" alt="image" src="https://github.com/user-attachments/assets/a5fcb83d-6abe-4d15-bf20-2d27cf2f7699" />
+
 ## What you get
 
 - **A pace line** on every usage bar: the white line shows how much time is left before the reset.
