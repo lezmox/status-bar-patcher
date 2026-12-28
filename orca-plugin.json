@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 2,
+  "id": "status-bar-patcher",
+  "name": "Status bar patcher",
+  "version": "1.1.0",
+  "description": "Know if your AI usage will last until it resets. Adds a pace line to Orca's own usage bars and colours them green, yellow or red by what's left. Unofficial, Windows only: it edits Orca's installed files, saves the originals, and undoes it with one button.",
+  "author": {
+    "name": "lezmox",
+    "url": "https://github.com/lezmox"
+  },
+  "repository": "https://github.com/lezmox/status-bar-patcher",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Three usage bars, green, yellow and red, each with a white line showing the time left"
+  },
+  "screenshots": [
+    {
+      "path": "images/compare.png",
+      "alt": "Before and after: the same two usage bars, first plain grey, then with pace lines and colours that show Session has room and Weekly is going too fast"
+    },
+    {
+      "path": "images/guide.png",
+      "alt": "How to read the bars: under pace, right on pace, too fast and almost out"
+    },
+    {
+      "path": "images/panel.png",
+      "alt": "The sidebar panel, with one button to patch and one to undo"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "patcher",
+        "title": "Status bar patcher",
+        "icon": "gauge",
+        "ui": "components",
+        "entry": "src/panel.tsx"
+      }
+    ]
+  },
+  "capabilities": []
+}
