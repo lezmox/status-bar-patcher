@@ -15,6 +15,8 @@ const FILES: Record<string, string> = {
   'bar-A.js': `${imp}var a=M=>Q.jsx(w,{usedPercent:b(M.window.usedPercent),display:a,className:\`h-[6px] *:bg-muted-foreground\`});`,
   'other-A.js': 'var x=1;'
 }
+// Orca from 1.4.326: rounding and the limits are imported, and only used elsewhere in the file.
+const NEW = { ...FILES, 'usage-meter-A.js': METER.replace(/function ri\(e\)\{.*?\}var/, 'function la(e){return m(e.usedPercent)>=80&&e.resetsAt!=null}var').replace('ii[ri(e)]', 'ii[L(e)]') }
 let made: string[] = []
 const folder = () => (made.push(mkdtempSync(join(tmpdir(), 'sbp-'))), made.at(-1)!)
 afterEach(() => { made.forEach((dir) => rmSync(dir, { recursive: true, force: true })); made = [] })
@@ -49,11 +51,12 @@ test('removing after an Orca update keeps the new files', () => {
   assert.equal(contents(dir)['bar-A.js'], 'var updated=1;')
 })
 test('the bar shows the line, the colour, stripes when too fast and solid yellow when under pace', () => {
-  const code = patchFiles(FILES)['usage-meter-A.js']
+for (const [files, next] of [[FILES, 'function ri('], [NEW, 'function la(']] as const) {
+  const code = patchFiles(files)['usage-meter-A.js']
   Object.assign(globalThis, { devicePixelRatio: 1.25 })
   const el = (type: string, props: any) => ({ type, props })
   const J = { jsx: el, jsxs: el }
-  const us = new Function('$', 'si', 'm', `${code.slice(code.indexOf('function us('), code.indexOf('function ri('))};return us`)(J, (used: number) => (used >= 90 ? 'r' : used >= 80 ? 'y' : 'g'), Math.round)
+  const us = new Function('$', 'si', 'm', `${code.slice(code.indexOf('function us('), code.indexOf(next))};return us`)(J, (used: number) => (used >= 90 ? 'r' : used >= 80 ? 'y' : 'g'), Math.round)
   const draw = (usedPercent: number, share: number | null, more = {}) =>
     us({ usedPercent, display: 'remaining', w: { resetsAt: share === null ? null : Date.now() + share * 6e6, windowMinutes: 10000 }, ...more }).props.children.filter(Boolean).map((c: any) => c.props)
   // Yellow starts at the line: 54 of the 64 left is 84.4% of the fill. From 100% on, none shows.
@@ -67,4 +70,7 @@ test('the bar shows the line, the colour, stripes when too fast and solid yellow
   assert.equal(draw(0, null).length, 1)
   assert.deepEqual([0, 49, 50, 79, 80].map((n) => draw(n, null)[0].className.at(-1)), ['g', 'g', 'y', 'y', 'r'])
   assert.match(draw(52, 56, { display: 'used' })[2].style.left, /^min\((44|43\.9)/)
+  // Without a time window (Orca's Resource Manager) the colour limits stay Orca's own.
+  assert.deepEqual([79, 80, 90].map((n) => draw(n, null, { w: undefined })[0].className.at(-1)), ['g', 'y', 'r'])
+}
 })

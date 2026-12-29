@@ -59,10 +59,13 @@ export function patchFiles(files: Files): Files {
   const jsx = meter.match(new RegExp(`(${ID})\\.jsx\\(.span.,\\{"data-usage-bar"`))
   // Orca's own colour for a used percentage: yellow from 80, red from 90.
   const color = meter.match(new RegExp(`function (${ID})\\(e,t=.health.\\)\\{return t===.plain.\\?`))
-  const round = meter.match(new RegExp(`function ${ID}\\(e\\)\\{let t=(${ID})\\(e\\);return t>=90\\?.urgent.`))
+  // Orca up to 1.4.324 rounds in this file; later versions import the function.
+  const round = meter.match(new RegExp(`function ${ID}\\(e\\)\\{let t=(${ID})\\(e\\);return t>=90\\?.urgent.`)) ?? meter.match(new RegExp(`[^\\w$.](${ID})\\(e\\.usedPercent\\)>=80&&`))
   const exported = head && meter.match(new RegExp(`[{,]${head[1].replace(/\$/g, '\\$&')} as (${ID})[,}]`))
   if (!head || !jsx || !color || !round || !exported) throw unsupported('the usage bar was rewritten')
   const names: Files = { JSX: jsx[1], COLOR: color[1], ROUND: round[1] }
+  // These would be hidden by bar.js's own variables of the same name.
+  if (Object.values(names).some((name) => /^[cdeklprsuwS]$/.test(name))) throw unsupported('the usage bar was rewritten')
   const body = BAR.replace(/\r?\n/g, '').replace(/\b(JSX|COLOR|ROUND)\b/g, (name) => names[name])
   const end = endOf(meter, head.index! + head[0].length - 1)
   const out: Files = { [meterName]: `${meter.slice(0, head.index)}${MARK}${head[0]}${body}}${meter.slice(end)}` }
