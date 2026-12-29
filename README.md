@@ -15,7 +15,7 @@ Orca's usage bars tell you how much is left. They don't tell you if that is *eno
 - **A pace line** on every usage bar: the white line shows how much time is left before the reset.
 - **Stripes** when you are using it too fast. The longer they are, the further ahead you are.
 - **Solid yellow after the line** when you are under pace. That is your headroom.
-- **Colour by what's left:** green, yellow at 50%, red at 20%.
+- **Colour by pace:** green when you are on pace, yellow when you are using it too fast, red when you have less than half of what you need until the reset.
 - **Orca's own bars**, in the status bar, the Usage popup and the details. No extra widget.
 
 ![How to read the bars: under pace, on pace, too fast and almost out](images/guide.png)

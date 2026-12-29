@@ -46,7 +46,7 @@ export default function Panel() {
         <Text><Text weight="semibold">White line:</Text> Shows how much time is left before the reset.</Text>
         <Text><Text weight="semibold">Stripes:</Text> Shows how much you’re ahead of pace.</Text>
         <Text><Text weight="semibold">Yellow after the line:</Text> Shows how much you’re under pace.</Text>
-        <Text><Text weight="semibold">Colour:</Text> Green, yellow at 50% left, red at 20% left.</Text>
+        <Text><Text weight="semibold">Colour:</Text> Green on pace, yellow too fast, red when you have less than half of what you need.</Text>
       </Box>
       <Text muted size="xs">Orca updates undo the patch. Open this panel and press Patch again.</Text>
     </Stack>

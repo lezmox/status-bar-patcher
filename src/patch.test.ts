@@ -68,7 +68,11 @@ for (const [files, next] of [[FILES, 'function ri('], [NEW, 'function la(']] as 
   assert.equal(draw(36, 54, { display: 'used' })[0].style.backgroundImage, false)
   assert.equal(draw(52, 56).length, 3)
   assert.equal(draw(0, null).length, 1)
-  assert.deepEqual([0, 49, 50, 79, 80].map((n) => draw(n, null)[0].className.at(-1)), ['g', 'g', 'y', 'y', 'r'])
+  // Colour follows pace, not the amount left: [used, time left].
+  const colors = ([[50, 53], [90, 5], [12, 100], [55, 53], [60, 64], [73, 53], [88, 34], [100, 1]] as const).map(([used, time]) => draw(used, time)[0].className.at(-1))
+  assert.deepEqual(colors, ['g', 'g', 'y', 'y', 'y', 'y', 'r', 'r'])
+  // No reset time, so no pace: Orca's own limits.
+  assert.deepEqual([79, 80, 90].map((n) => draw(n, null)[0].className.at(-1)), ['g', 'y', 'r'])
   assert.match(draw(52, 56, { display: 'used' })[2].style.left, /^min\((44|43\.9)/)
   // Without a time window (Orca's Resource Manager) the colour limits stay Orca's own.
   assert.deepEqual([79, 80, 90].map((n) => draw(n, null, { w: undefined })[0].className.at(-1)), ['g', 'y', 'r'])

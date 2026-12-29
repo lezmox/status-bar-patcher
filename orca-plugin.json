@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "status-bar-patcher",
   "name": "Status bar patcher",
-  "version": "1.1.1",
-  "description": "Know if your AI usage will last until it resets. Adds a pace line to Orca's own usage bars and colours them green, yellow or red by what's left. Unofficial, Windows only: it edits Orca's installed files, saves the originals, and undoes it with one button.",
+  "version": "1.2.0",
+  "description": "Know if your AI usage will last until it resets. Adds a pace line to Orca's own usage bars and colours them green, yellow or red by pace. Unofficial, Windows only: it edits Orca's installed files, saves the originals, and undoes it with one button.",
   "author": {
     "name": "lezmox",
     "url": "https://github.com/lezmox"

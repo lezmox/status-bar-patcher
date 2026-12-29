@@ -66,6 +66,7 @@ export function patchFiles(files: Files): Files {
   const names: Files = { JSX: jsx[1], COLOR: color[1], ROUND: round[1] }
   // These would be hidden by bar.js's own variables of the same name.
   if (Object.values(names).some((name) => /^[cdeklprsuwS]$/.test(name))) throw unsupported('the usage bar was rewritten')
+  // bar.js turns pace into Orca's scale: 90% of the needed usage left gives 80 (yellow), 50% gives 90 (red).
   const body = BAR.replace(/\r?\n/g, '').replace(/\b(JSX|COLOR|ROUND)\b/g, (name) => names[name])
   const end = endOf(meter, head.index! + head[0].length - 1)
   const out: Files = { [meterName]: `${meter.slice(0, head.index)}${MARK}${head[0]}${body}}${meter.slice(end)}` }
