@@ -22,7 +22,7 @@ Orca's usage bars tell you how much is left. They don't tell you if that is *eno
 
 ## Install
 
-You need Orca on Windows, 1.4.300 or newer. Tested with Orca 1.4.324 and 1.4.326.
+You need Orca on Windows, 1.4.300 or newer. Tested with Orca 1.4.324, 1.4.326 and 1.4.327.
 
 1. Run `orca plugin install lezmox/status-bar-patcher`, or find **Status bar patcher** in Orca's plugin directory.
 2. Open **Status bar patcher** in the right sidebar and press **Patch**.

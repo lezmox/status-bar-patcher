@@ -17,6 +17,8 @@ const FILES: Record<string, string> = {
 }
 // Orca from 1.4.326: rounding and the limits are imported, and only used elsewhere in the file.
 const NEW = { ...FILES, 'usage-meter-A.js': METER.replace(/function ri\(e\)\{.*?\}var/, 'function la(e){return m(e.usedPercent)>=80&&e.resetsAt!=null}var').replace('ii[ri(e)]', 'ii[L(e)]') }
+// Orca from 1.4.327: its short names equal the ones in bar.js.
+const CLASH = { ...NEW, 'usage-meter-A.js': NEW['usage-meter-A.js'].replace('return m(e.used', 'return u(e.used').replace('function si(', 'function S(').replaceAll('$.jsx', 'r.jsx') }
 let made: string[] = []
 const folder = () => (made.push(mkdtempSync(join(tmpdir(), 'sbp-'))), made.at(-1)!)
 afterEach(() => { made.forEach((dir) => rmSync(dir, { recursive: true, force: true })); made = [] })
@@ -51,12 +53,12 @@ test('removing after an Orca update keeps the new files', () => {
   assert.equal(contents(dir)['bar-A.js'], 'var updated=1;')
 })
 test('the bar shows the line, the colour, stripes when too fast and solid yellow when under pace', () => {
-for (const [files, next] of [[FILES, 'function ri('], [NEW, 'function la(']] as const) {
+for (const [files, next] of [[FILES, 'function ri('], [NEW, 'function la('], [CLASH, 'function la(']] as const) {
   const code = patchFiles(files)['usage-meter-A.js']
   Object.assign(globalThis, { devicePixelRatio: 1.25 })
   const el = (type: string, props: any) => ({ type, props })
   const J = { jsx: el, jsxs: el }
-  const us = new Function('$', 'si', 'm', `${code.slice(code.indexOf('function us('), code.indexOf(next))};return us`)(J, (used: number) => (used >= 90 ? 'r' : used >= 80 ? 'y' : 'g'), Math.round)
+  const us = new Function(...(files === CLASH ? ['r', 'S', 'u'] : ['$', 'si', 'm']), `${code.slice(code.indexOf('function us('), code.indexOf(next))};return us`)(J, (used: number) => (used >= 90 ? 'r' : used >= 80 ? 'y' : 'g'), Math.round)
   const draw = (usedPercent: number, share: number | null, more = {}) =>
     us({ usedPercent, display: 'remaining', w: { resetsAt: share === null ? null : Date.now() + share * 6e6, windowMinutes: 10000 }, ...more }).props.children.filter(Boolean).map((c: any) => c.props)
   // Yellow starts at the line: 54 of the 64 left is 84.4% of the fill. From 100% on, none shows.
