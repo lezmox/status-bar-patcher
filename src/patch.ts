@@ -87,11 +87,13 @@ export function patchFiles(files: Files): Files {
 
   const importMeter = new RegExp(`import\\{([^}]*)\\}from["'\`]\\./${meterName.replace(/[.$]/g, '\\$&')}["'\`]`)
   let calls = 0
+  let total = 0
   let statusBar = 0
   for (const [name, text] of Object.entries(files)) {
     const own = text.match(importMeter)?.[1].split(',').map((part) => part.trim().split(' as ')).find(([from]) => from === exported[1])
     if (!own) continue
     const bar = (own[1] ?? own[0]).replace(/\$/g, '\\$&')
+    total += [...text.matchAll(new RegExp(`jsxs?\\(${bar},`, 'g'))].length
     let next = text.replace(new RegExp(`(jsx\\(${bar},\\{usedPercent:)((?:${ID}\\()?(${ID}(?:\\.window)?)\\.usedPercent\\)?)`, 'g'), (_, start, value, window) => {
       calls++
       return `${start}${value},w:${window}`
@@ -116,6 +118,8 @@ export function patchFiles(files: Files): Files {
     next = next.replace(new RegExp(`(?:${ID}\\[\\d+\\]!==[\\w$.]+\\|\\|)*${ID}\\[\\d+\\]!==[\\w$.]+\\?(?=\\(${ID}=(?:[^,;(){}]*\\?)?${ID}\\.jsx\\(${bar},)`, 'g'), '1?')
     // The default look, left out to make room.
     next = next.replace(new RegExp(`(jsx\\(${bar},\\{[^}]*?)tone:.health.,`, 'g'), '$1')
+    // Our bar treats a missing look as the default one, so this shorter form makes room too.
+    next = next.replace(new RegExp(`(jsx\\(${bar},\\{[^}]*?tone:${ID})\\?(.plain.):.health.`, 'g'), '$1&&$2')
     // The status bar paints its fill grey; without this the colours would not show.
     next = next.replace(new RegExp(`(jsx\\(${bar},\\{[^}]*?className:.[^\`"']*?) \\*:bg-muted-foreground`, 'g'), (_, start) => {
       statusBar++
@@ -123,7 +127,8 @@ export function patchFiles(files: Files): Files {
     })
     out[name] = next
   }
-  const expected = oldColor ? 5 : 8
+  // Orca adds bars now and then. Every one must be understood, and none of the known ones may be missing.
+  const expected = Math.max(total, oldColor ? 5 : 8)
   if (calls !== expected || statusBar !== 1) throw unsupported(`found ${calls} of ${expected} usage bars and ${statusBar} of 1 status bar meter`)
   for (const [name, text] of Object.entries(out)) {
     checkSyntax(name, text)

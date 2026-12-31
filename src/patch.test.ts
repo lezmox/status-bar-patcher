@@ -53,6 +53,11 @@ test('Orca 1.4.328: all eight bars get their window, and removing restores them'
   remove(dir, backup)
   assert.deepEqual(contents(dir), NEWEST)
 })
+test('a bar Orca adds later is patched too, and refused when its window is unclear', () => {
+  const more = (bar: string) => ({ ...NEWEST, 'switcher-A.js': `${imp.replace('usage-meter', 'Reading')}var a=t=>${bar};` })
+  assert.match(patchFiles(more('$.jsx(w,{usedPercent:t.usedPercent,display:s,tone:a?`plain`:`health`,className:`h-1`})'))['switcher-A.js'], /w:t,display:s,tone:a&&`plain`,/)
+  assert.throws(() => patchFiles(more('$.jsx(w,{usedPercent:t.left(),display:s})')), /found 8 of 9/)
+})
 test('the shorter colour helper gives the same results', () => {
   const code = patchFiles(NEWEST)['Reading-A.js']
   const short = code.slice(code.indexOf('function si('), code.indexOf('export{'))
